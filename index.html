@@ -73,7 +73,7 @@ input[type=range]{width:100%}
 <button id="rankedBtn" onclick="chooseMode('ranked')">Ranked</button>
 </div>
 <div class="row">
-  <div id="leaderboardButtonWrap" style="display:none"><button onclick="showLeaderboard()">🏆 Leaderboards</button></div>
+ 
   <button onclick="showTutorial()">📘 Tutorial</button>
   <button onclick="showSettings()">⚙️ Settings</button>
 </div>
@@ -266,13 +266,7 @@ function saveRankedScore(){
  document.getElementById("message").innerHTML=`<b>${delta>=0?"+":""}${delta} RP</b> • ${currentRank().name}`;
  updateRankUI();
 }
-function showLeaderboard(){
- const panel=document.getElementById("leaderboardPanel");
- if(panel.style.display!=="none"){panel.style.display="none";panel.innerHTML="";return}
- const rows=rankedScores.length?rankedScores.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #ffffff22"><span>${i+1}. ${escapeHtml(x.name)}</span><b>${x.score}</b></div>`).join(""):"<p>Inga Ranked-resultat ännu.</p>";
- panel.innerHTML=`<div class="panel"><h2>🏆 Ranked Leaderboard — denna vecka</h2>${rows}<p>🔥 <b>Unreal:</b> du måste vara <b>topp 500 i Ranked Leaderboard under den aktuella veckan.</b></p><p class="small">Den här versionen sparar leaderboard lokalt. En riktig global topp 500 kräver en online-server.</p></div>`;
- panel.style.display="block";
-}
+
 function closeLeaderboard(){const p=document.getElementById("leaderboardPanel");p.style.display="none";p.innerHTML=""}
 
 function renderLobby(){
@@ -281,7 +275,7 @@ function renderLobby(){
  document.querySelectorAll(".modes button").forEach(b=>b.classList.remove("selected"));
  const selectedButton=document.getElementById(({normal:"normalBtn",career:"careerBtn",ranked:"rankedBtn"})[mode] || "normalBtn");
  if(selectedButton) selectedButton.classList.add("selected");
- document.getElementById("leaderboardButtonWrap").style.display=mode==="ranked"?"block":"none";
+ 
  // Ranked details should not appear while Classic or Career is selected.
  document.getElementById("rankPanel").style.display=mode==="ranked"?"block":"none";
  const box=document.getElementById("skins");box.innerHTML="";

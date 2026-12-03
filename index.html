@@ -78,7 +78,7 @@ input[type=range]{width:100%}
   <button onclick="showSettings()">⚙️ Settings</button>
 </div>
 <div id="rankPanel" class="panel"></div>
-<div id="leaderboardPanel" style="display:none;margin-top:15px"></div>
+
 <h2>Skins</h2><div id="skins" class="skins"></div>
 <p id="careerInfo"></p>
 <button onclick="startGame()">▶ Starta</button>
@@ -161,7 +161,7 @@ let bg=0, tutorialIndex=0;
 let tickSetting=Number(localStorage.getItem("snakeTick")||105);
 let vibrationOff=localStorage.getItem("snakeVibrationOff")==="1";
 let rankedRP=Number(localStorage.getItem("snakeRankedRP")||0);
-let rankedScores=JSON.parse(localStorage.getItem("snakeRankedScores")||"[]");
+
 let weeklyScores=JSON.parse(localStorage.getItem("snakeWeeklyRankedScores")||"[]");
 let rankedMatches=Number(localStorage.getItem("snakeRankedMatches")||0);
 let rankProtection=Number(localStorage.getItem("snakeRankProtection")||2);
@@ -253,24 +253,20 @@ function applyRankResult(){
  localStorage.setItem("snakeWeeklyRankedScores",JSON.stringify(weeklyScores));
  return delta;
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
-function saveRankedScore(){
+
  if(score<=0)return;
  const delta=applyRankResult();
- const entered=prompt("Skriv ditt namn för Ranked-leaderboard:");
+ 
  const name=(entered||"Player").trim().slice(0,16)||"Player";
- rankedScores.push({name,score,week:weeklyKey(),rp:rankedRP});
- rankedScores.sort((a,b)=>b.score-a.score);
- rankedScores=rankedScores.slice(0,10);
- localStorage.setItem("snakeRankedScores",JSON.stringify(rankedScores));
+
  document.getElementById("message").innerHTML=`<b>${delta>=0?"+":""}${delta} RP</b> • ${currentRank().name}`;
  updateRankUI();
 }
 
-function closeLeaderboard(){const p=document.getElementById("leaderboardPanel");p.style.display="none";p.innerHTML=""}
+
 
 function renderLobby(){
- closeLeaderboard();
+
  // Keep the selected mode visually and functionally in sync.
  document.querySelectorAll(".modes button").forEach(b=>b.classList.remove("selected"));
  const selectedButton=document.getElementById(({normal:"normalBtn",career:"careerBtn",ranked:"rankedBtn"})[mode] || "normalBtn");
@@ -340,7 +336,13 @@ function step(){
  const bodyToCheck=willEat?snake:snake.slice(0,-1);
  if(head.x<0||head.y<0||head.x>=GRID||head.y>=GRID||bodyToCheck.some(s=>s.x===head.x&&s.y===head.y)){
    dead=true;clearInterval(timer);
-   if(mode==="ranked")saveRankedScore();
+  f(mode==="ranked"){
+  if(score>0){
+    const delta=applyRankResult();
+    document.getElementById("message").innerHTML=`<b>${delta>=0?"+":""}${delta} RP</b> • ${currentRank().name}`;
+    updateRankUI();
+  }
+}
    bg=(bg+1)%backgrounds.length;document.body.style.background=backgrounds[bg];
    document.getElementById("message").innerHTML='<span class="danger">GAME OVER — tryck Starta om</span>';
    if(!vibrationOff && navigator.vibrate)navigator.vibrate([80,40,80]);
